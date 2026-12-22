@@ -16,9 +16,25 @@ function fitContent(font,columns,w,h){
   const output=[];let fits=true;
   for(let column=0;column<columns.length;column++){
    const text=columns[column].trim();if(!text)continue;
-   try{const fit=fitText(font,text,width,h,size,size);
-    fit.lines.forEach((line,i)=>output.push({text:line,x:column*(width+gap),offset:i*size*1.22}));
-   }catch{fits=false;break;}
+   const x=column*(width+gap),lineHeight=size*1.22;
+   let row=0;
+   for(const item of text.split('\n')){
+    // Reserve the actual width of "quantity × " on every continuation line.
+    const prefix=item.match(/^\d+\s+×\s+/)?.[0]||'';
+    const indent=font.widthOfTextAtSize(prefix,size);
+    const description=item.slice(prefix.length).trim();
+    if(!description)continue;
+    let lines;
+    try{lines=fitText(font,description,width-indent,h,size,size).lines;}
+    catch{fits=false;break;}
+    if((row+lines.length)*lineHeight>h){fits=false;break;}
+    lines.forEach((line,i)=>output.push({
+     text:i===0?prefix+line:line,
+     x:i===0?x:x+indent,
+     offset:row++*lineHeight
+    }));
+   }
+   if(!fits)break;
   }
   if(fits)return {size,lines:output,columns:columns.length};
  }
