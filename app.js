@@ -117,7 +117,7 @@ async function buildPdf(values,photo){
  const bold=await doc.embedFont(fontBytes(LABEL_FONTS.bold));
  const boxes={
   department:band?[95,258,362,15,12]:[89,258,372,15,12],
-  equipment:[21,194,438,38,17], content:[134,112,325,57,12], date:[265,47,190,40,14]
+  equipment:[21,194,438,38,17], content:[134,112,325,57,12], date:[379,47,79,40,14]
  };
  const dark=rgb(.08,.08,.08);
  for(const [key,[x,y,w,h,max]] of Object.entries(boxes)){
