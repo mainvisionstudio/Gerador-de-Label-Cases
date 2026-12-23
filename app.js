@@ -1,8 +1,10 @@
 const $=id=>document.getElementById(id);let currentUrl;
-const palette=[
- ['Sem cor',''], ['Vermelho','#c63635'], ['Laranja','#ff902e'], ['Amarelo','#ffda44'],
- ['Verde','#168452'], ['Turquesa','#36d3cc'], ['Azul','#1855b0'], ['Roxo','#733cb2'], ['Grafite','#30343b']
-];
+const departments=new Map([
+ ['Vídeo','#C8C5BB'], ['Áudio','#830000'],
+ ['Iluminação','#F2DC18'], ['Estruturas','#308F00'],
+ ['Textil','#C95C9D'], ['Power','#284CB8'],
+ ['IT','#773AC2'], ['FX','#F19F10']
+]);
 const fontBytes=base64=>Uint8Array.from(atob(base64),c=>c.charCodeAt(0));
 for(const [style,weight] of [['regular','400'],['bold','700']]){
  const face=new FontFace('Open Sans',fontBytes(LABEL_FONTS[style]),{weight});
@@ -16,34 +18,32 @@ function ink(hex){
  const [r,g,b]=rgbComponents(hex||'#ffffff').map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);
  return .2126*r+.7152*g+.0722*b>.179?'#000000':'#ffffff';
 }
-const custom=$('customColor');
-for(const [name,hex] of palette){
- const swatch=document.createElement('input');
- swatch.type='radio';swatch.name='band';swatch.value=hex;
- swatch.defaultChecked=!hex;
- swatch.title=name;swatch.setAttribute('aria-label',name);
- swatch.style.setProperty('--swatch',hex||'white');
- swatch.style.setProperty('--ink',ink(hex));
- $('swatches').append(swatch);
+const choices=$('departmentChoices');
+for(const [name,hex] of departments){
+ const label=document.createElement('label');
+ const radio=document.createElement('input');
+ radio.type='radio';
+ radio.name='department';
+ radio.value=name;
+ label.style.backgroundColor=hex;
+ label.style.color=ink(hex);
+ label.append(radio,name);
+ choices.append(label);
 }
-const chosenSwatch=()=>$('swatches').querySelector(':checked');
-const bandColor=()=>chosenSwatch()?.value??custom.value;
-function previewColor(){
- const hex=bandColor();
- $('department').style.backgroundColor=hex||'white';
- $('department').style.color=ink(hex);
- $('colorName').textContent=' · '+(chosenSwatch()?.title||hex.toUpperCase());
+const chosenDepartment=()=>choices.querySelector('input:checked');
+function updateDepartment(){
+ $('clearDepartment').hidden=!chosenDepartment();
 }
-$('swatches').addEventListener('change',previewColor);
-function useCustomColor(){
- $('customChoice').checked=true;
- previewColor();markChanged();
-}
-$('customChoice').addEventListener('change',previewColor);
-custom.addEventListener('input',useCustomColor);
-custom.addEventListener('change',useCustomColor);
-window.addEventListener('pageshow',previewColor);
-previewColor();
+choices.addEventListener('change',updateDepartment);
+$('clearDepartment').addEventListener('click',()=>{
+ const selected=chosenDepartment();
+ if(!selected)return;
+ selected.checked=false;
+ selected.focus();
+ updateDepartment();
+ markChanged();
+});
+window.addEventListener('pageshow',updateDepartment);
 
 function fitText(font,text,w,h,max,min=7){
  for(let size=max;size>=min;size=Math.round((size-.25)*100)/100){
@@ -94,7 +94,7 @@ function colorBand(doc,page,hex){
  const bytes=decodePDFRawStream(stream).decode();
  const source=Array.from(bytes,c=>String.fromCharCode(c)).join('');
  const heading='BT\n10 0 0 10 19.7275 265.1797 Tm\n[(Depar)-13.9 (tment:)]TJ\nET';
- if(!source.includes(heading))throw Error('O modelo da etiqueta não permite aplicar a cor. Seleciona «Sem cor».');
+ if(!source.includes(heading))throw Error('O modelo da etiqueta não permite aplicar a cor. Limpa a seleção do departamento.');
  const fill=rgbComponents(hex).map(c=>c.toFixed(5)).join(' ');
  const instructions=[
   'q',fill+' rg','19.6166 253.92 m 462.2736 253.92 l 462.2736 282.18 l 19.6166 282.47 l h f',
@@ -109,7 +109,7 @@ async function buildPdf(values,photo){
  const doc=await PDFDocument.load(fontBytes(TEMPLATE));
  for(const p of doc.getPages())p.node.delete(PDFName.of('Annots'));
  doc.catalog.delete(PDFName.of('AcroForm'));
- const page=doc.getPages()[0],band=values.departmentColor;
+ const page=doc.getPages()[0],band=departments.get(values.department);
  if(band)colorBand(doc,page,band);
  page.pushOperators(PDFLib.setCharacterSpacing(0),PDFLib.setWordSpacing(0));
  doc.registerFontkit(fontkit);
@@ -121,7 +121,7 @@ async function buildPdf(values,photo){
  };
  const dark=rgb(.08,.08,.08);
  for(const [key,[x,y,w,h,max]] of Object.entries(boxes)){
-  const text=(values[key]||'').trim();
+  const text=key==='department'?(band?values.department.toUpperCase():''):(values[key]||'').trim();
   const font=key==='equipment'?bold:regular;
   if(key==='content'){
    const layout=fitContent(font,values.contentColumns||[text],w,h);
@@ -137,9 +137,9 @@ async function buildPdf(values,photo){
   fit.lines.forEach((line,i)=>page.drawText(line,{x,y:baseline-i*fit.size*1.22,size:fit.size,font,color}));
  }
  if(photo){const im=photo.type==='image/png'?await doc.embedPng(photo.bytes):await doc.embedJpg(photo.bytes);const s=Math.min(97/im.width,73/im.height);page.drawImage(im,{x:22+(97-im.width*s)/2,y:112+(73-im.height*s)/2,width:im.width*s,height:im.height*s});}return doc.save();}
-$('form').addEventListener('submit',async e=>{e.preventDefault();$('generate').disabled=true;$('download').hidden=true;$('status').textContent='A preparar o PDF…';try{const values={departmentColor:bandColor(),department:$('department').value,equipment:$('equipment').value,contentColumns:$('twoColumns').checked?[readItems('items'),readItems('itemsRight')]:[readItems('items')],date:$('date').value.split('-').reverse().join('/')};const f=$('photo').files[0];if(f&&(!['image/png','image/jpeg'].includes(f.type)||f.size>10*1024*1024))throw Error('Seleciona uma imagem JPG ou PNG até 10 MB.');const bytes=await buildPdf(values,f?{type:f.type,bytes:await f.arrayBuffer()}:null);if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));$('preview').src=currentUrl;$('preview').hidden=false;$('model').hidden=true;$('download').href=currentUrl;$('download').download='Etiqueta-'+(values.equipment.slice(0,50).replace(/[^a-zA-Z0-9À-ÿ_-]/g,'-')||'case')+'.pdf';$('download').hidden=false;$('previewNote').textContent='Resultado da última geração. Se alterares os dados, gera novamente.';$('status').textContent='PDF pronto. Confirma o resultado e descarrega.';}catch(err){$('status').textContent='Não foi possível gerar: '+err.message;}finally{$('generate').disabled=false;}});
+$('form').addEventListener('submit',async e=>{e.preventDefault();$('generate').disabled=true;$('download').hidden=true;$('status').textContent='A preparar o PDF…';try{const values={department:chosenDepartment()?.value||'',equipment:$('equipment').value,contentColumns:$('twoColumns').checked?[readItems('items'),readItems('itemsRight')]:[readItems('items')],date:$('date').value.split('-').reverse().join('/')};const f=$('photo').files[0];if(f&&(!['image/png','image/jpeg'].includes(f.type)||f.size>10*1024*1024))throw Error('Seleciona uma imagem JPG ou PNG até 10 MB.');const bytes=await buildPdf(values,f?{type:f.type,bytes:await f.arrayBuffer()}:null);if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));$('preview').src=currentUrl;$('preview').hidden=false;$('model').hidden=true;$('download').href=currentUrl;$('download').download='Etiqueta-'+(values.equipment.slice(0,50).replace(/[^a-zA-Z0-9À-ÿ_-]/g,'-')||'case')+'.pdf';$('download').hidden=false;$('previewNote').textContent='Resultado da última geração. Se alterares os dados, gera novamente.';$('status').textContent='PDF pronto. Confirma o resultado e descarrega.';}catch(err){$('status').textContent='Não foi possível gerar: '+err.message;}finally{$('generate').disabled=false;}});
 $('form').addEventListener('input',markChanged);
-$('form').addEventListener('reset',()=>{setTimeout(previewColor,0);$('items').replaceChildren();$('itemsRight').replaceChildren();$('twoColumns').checked=false;$('rightColumn').hidden=true;$('leftTitle').textContent='Elementos';addItem();if(currentUrl)URL.revokeObjectURL(currentUrl);$('preview').hidden=true;$('preview').removeAttribute('src');$('model').hidden=false;$('download').hidden=true;$('status').textContent='';$('previewNote').textContent='Modelo original. Clica em «Gerar PDF» para ver o resultado.';});
+$('form').addEventListener('reset',()=>{$('clearDepartment').hidden=true;$('items').replaceChildren();$('itemsRight').replaceChildren();$('twoColumns').checked=false;$('rightColumn').hidden=true;$('leftTitle').textContent='Elementos';addItem();if(currentUrl)URL.revokeObjectURL(currentUrl);$('preview').hidden=true;$('preview').removeAttribute('src');$('model').hidden=false;$('download').hidden=true;$('status').textContent='';$('previewNote').textContent='Modelo original. Clica em «Gerar PDF» para ver o resultado.';});
 
 function markChanged(){ $('download').hidden=true;$('status').textContent='Dados alterados. Clica em «Gerar PDF» para atualizar.'; }
 function addItem(focus=false,target='items'){
