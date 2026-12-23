@@ -33,7 +33,6 @@ function previewColor(){
  $('department').style.backgroundColor=hex||'white';
  $('department').style.color=ink(hex);
  $('colorName').textContent=' · '+(chosenSwatch()?.title||hex.toUpperCase());
-
 }
 $('swatches').addEventListener('change',previewColor);
 function useCustomColor(){
@@ -140,7 +139,7 @@ async function buildPdf(values,photo){
  if(photo){const im=photo.type==='image/png'?await doc.embedPng(photo.bytes):await doc.embedJpg(photo.bytes);const s=Math.min(97/im.width,73/im.height);page.drawImage(im,{x:22+(97-im.width*s)/2,y:112+(73-im.height*s)/2,width:im.width*s,height:im.height*s});}return doc.save();}
 $('form').addEventListener('submit',async e=>{e.preventDefault();$('generate').disabled=true;$('download').hidden=true;$('status').textContent='A preparar o PDF…';try{const values={departmentColor:bandColor(),department:$('department').value,equipment:$('equipment').value,contentColumns:$('twoColumns').checked?[readItems('items'),readItems('itemsRight')]:[readItems('items')],date:$('date').value.split('-').reverse().join('/')};const f=$('photo').files[0];if(f&&(!['image/png','image/jpeg'].includes(f.type)||f.size>10*1024*1024))throw Error('Seleciona uma imagem JPG ou PNG até 10 MB.');const bytes=await buildPdf(values,f?{type:f.type,bytes:await f.arrayBuffer()}:null);if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));$('preview').src=currentUrl;$('preview').hidden=false;$('model').hidden=true;$('download').href=currentUrl;$('download').download='Etiqueta-'+(values.equipment.slice(0,50).replace(/[^a-zA-Z0-9À-ÿ_-]/g,'-')||'case')+'.pdf';$('download').hidden=false;$('previewNote').textContent='Resultado da última geração. Se alterares os dados, gera novamente.';$('status').textContent='PDF pronto. Confirma o resultado e descarrega.';}catch(err){$('status').textContent='Não foi possível gerar: '+err.message;}finally{$('generate').disabled=false;}});
 $('form').addEventListener('input',markChanged);
-$('form').addEventListener('reset',()=>{queueMicrotask(previewColor);$('items').replaceChildren();$('itemsRight').replaceChildren();$('twoColumns').checked=false;$('rightColumn').hidden=true;$('leftTitle').textContent='Elementos';addItem();if(currentUrl)URL.revokeObjectURL(currentUrl);$('preview').hidden=true;$('preview').removeAttribute('src');$('model').hidden=false;$('download').hidden=true;$('status').textContent='';$('previewNote').textContent='Modelo original. Clica em «Gerar PDF» para ver o resultado.';});
+$('form').addEventListener('reset',()=>{setTimeout(previewColor,0);$('items').replaceChildren();$('itemsRight').replaceChildren();$('twoColumns').checked=false;$('rightColumn').hidden=true;$('leftTitle').textContent='Elementos';addItem();if(currentUrl)URL.revokeObjectURL(currentUrl);$('preview').hidden=true;$('preview').removeAttribute('src');$('model').hidden=false;$('download').hidden=true;$('status').textContent='';$('previewNote').textContent='Modelo original. Clica em «Gerar PDF» para ver o resultado.';});
 
 function markChanged(){ $('download').hidden=true;$('status').textContent='Dados alterados. Clica em «Gerar PDF» para atualizar.'; }
 function addItem(focus=false,target='items'){
