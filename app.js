@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);let currentUrl;
 const departments=new Map([
- ['Vídeo','#C8C5BB'], ['Áudio','#E41E2B'],
+ ['Vídeo','#C8C5BB'], ['Áudio','#F44324'],
  ['Iluminação','#F2DC18'], ['Estruturas','#308F00'],
  ['Textil','#C95C9D'], ['Power','#284CB8'],
  ['IT','#773AC2'], ['FX','#F19F10']
