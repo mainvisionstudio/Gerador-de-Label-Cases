@@ -2,34 +2,31 @@
 <style>*{box-sizing:border-box}body{margin:0;background:#dedee1;color:#202024;font:16px system-ui,sans-serif}header{background:#171719;color:white;padding:25px 5%;border-bottom:4px solid #ed172b}header b{letter-spacing:5px}main{max-width:1400px;margin:auto;padding:32px;display:grid;grid-template-columns:420px 1fr;gap:30px}h1{font-size:27px;margin:0 0 8px}p{color:#666;line-height:1.5}.card{background:white;padding:26px;border-radius:16px;box-shadow:0 4px 24px #00000008}label{display:block;font-weight:650;margin-top:18px}input,textarea{display:block;width:100%;padding:11px;border:1px solid #ccc;border-radius:7px;font:inherit;margin-top:7px}textarea{resize:vertical;min-height:80px}button,.download{padding:13px 18px;border:0;border-radius:8px;font:inherit;font-weight:650;cursor:pointer;background:#ed172b;color:white;text-decoration:none;display:inline-block;margin-top:18px}button:disabled{opacity:.5}.secondary{background:#eee;color:#222}.preview{width:100%;border:1px solid #ddd}iframe{width:100%;height:650px;border:0}small{color:#666}#status{line-height:1.5}a[hidden],iframe[hidden],img[hidden]{display:none}@media(max-width:900px){main{grid-template-columns:1fr;padding:18px}.card{padding:20px}}header{background:#171719;color:white;display:flex;align-items:center;justify-content:flex-start;gap:32px}.brand{width:340px;max-width:55%;height:auto}.contents{border:0;padding:0;margin:24px 0 0;min-width:0}.contents legend{font-weight:650}.hint{font-size:13px;margin:8px 0}.item-row{display:grid;grid-template-columns:76px minmax(0,1fr) 38px;gap:8px;align-items:end}.item-row label{font-size:12px;margin-top:10px}.item-row input{min-width:0}.remove-item{padding:0;height:44px;margin:0;background:#f5e8ea;color:#a91426;font-size:22px}@media(max-width:520px){header{padding:20px}.brand{max-width:60%}header span{font-size:13px}.item-row{grid-template-columns:65px minmax(0,1fr) 34px;gap:6px}}.column-toggle{display:flex;align-items:center;gap:9px;font-size:14px}.column-toggle input{width:auto;margin:0;accent-color:#ed172b}.content-column{padding:12px 0}.content-column h3{font-size:14px;margin:6px 0}.content-column+.content-column{border-top:1px solid #ddd;margin-top:16px}[hidden]{display:none!important}html{min-height:100%;background:#dedee1;color-scheme:light}body{min-height:100vh;background:#dedee1}header{background:#171719;color:#fff}header .header-title{margin-left:auto;text-align:right;font-weight:600;letter-spacing:.06em}
 input:not([type=file]),textarea{font:400 16px/1.35 "Open Sans",Arial,sans-serif}
 #equipment{font-weight:700}
-#department::placeholder{color:inherit;opacity:.72}
-.palette{border:0;padding:0;min-width:0;margin:12px 0 0}
-.palette legend{font-size:14px;font-weight:600;padding:0}
-#colorName{font-weight:400;color:#555}
-.swatches{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
-.swatches input{cursor:pointer;width:33px;height:33px;margin:0;padding:0;border-radius:50%;border:1px solid #0002}
-.swatches [type=radio]{appearance:none;background:var(--swatch);display:grid;place-items:center}
-.swatches [value=""]{background:linear-gradient(135deg,#fff 47%,#d82738 48% 52%,#fff 53%);border-color:#bbb}
-.swatches :checked{outline:2px solid #222;outline-offset:2px}
-.swatches :checked:not([value=""])::after{content:"";width:6px;height:12px;border:solid var(--ink);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
-.swatches input:focus-visible{box-shadow:0 0 0 5px white,0 0 0 7px #2160c4}
-.custom-color{display:flex;align-items:center;gap:8px;margin:4px 0 0;font-size:13px;font-weight:500;cursor:pointer}
-.custom-color label{margin:0;font:inherit;cursor:pointer}.custom-color [type=radio]{width:17px;margin:0;accent-color:#c63635}.custom-color [type=color]{width:56px;height:29px;margin:0;border-radius:7px;border-color:#aaa;padding:2px;background:#fff}
-.custom-color input::-webkit-color-swatch-wrapper{padding:0}
-.custom-color input::-webkit-color-swatch{border:none;border-radius:4px}
+#departments{border:0;padding:0;min-width:0;margin:18px 0 0}
+#departments legend{padding:0;font-weight:650}
+#departmentChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0}
+#departmentChoices label{display:flex;align-items:center;gap:9px;margin:0;padding:11px 12px;min-height:44px;
+ border-radius:8px;cursor:pointer;font:700 15px/1.35 "Open Sans",Arial,sans-serif}
+#departmentChoices input{appearance:none;display:grid;place-items:center;flex:none;width:17px;height:17px;
+ padding:0;margin:0;border:1.6px solid currentColor;border-radius:50%;color:inherit;background:transparent;cursor:pointer}
+#departmentChoices input:checked::after{content:"";width:5px;height:9px;border:solid currentColor;
+ border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+#departmentChoices label:has(:checked){box-shadow:0 0 0 2px white,0 0 0 4px #232326}
+#departmentChoices label:focus-within{outline:2px dashed #232326;outline-offset:3px}
+#departmentChoices label:has(:checked):focus-within{outline:none}
+#clearDepartment{font-size:13px;font-weight:600;background:none;color:#45454d;text-decoration:underline;
+ text-underline-offset:3px;padding:4px 0;margin:0}
+#departments .hint{margin:4px 0 0}
 .card{min-width:0}
-@media(max-width:520px){header{gap:12px}.swatches{gap:10px}}
+@media(max-width:520px){header{gap:12px}#departmentChoices label{padding:9px 7px;gap:6px;font-size:14px}}
+@media(max-width:350px){#departmentChoices{grid-template-columns:1fr}}
 </style>
 <header><img class="brand" src="assets/logo-white.png?v=6" alt="Mainvision — Your Eventech Partner"><span class="header-title">ETIQUETAS DE CASES</span></header><main><section class="card"><h1>Preencher etiqueta</h1><p>Preenche os dados, adiciona uma fotografia e gera o PDF pronto a imprimir.</p><form id="form">
-<label>Departamento<input id="department" maxlength="100" placeholder="Ex.: Vídeo"></label>
-<fieldset class="palette">
- <legend>Cor da faixa <span id="colorName" aria-live="polite"></span></legend>
- <div class="swatches" id="swatches"></div>
- <div class="custom-color">
-  <input id="customChoice" type="radio" name="band" value="custom">
-  <label for="customChoice">Cor personalizada</label>
-  <input id="customColor" type="color" value="#c63635" aria-label="Escolher cor personalizada">
- </div>
+<fieldset id="departments">
+ <legend>Departamento</legend>
+ <p class="hint">A cor escolhida aparece na faixa «Department» do PDF.</p>
+ <div id="departmentChoices"></div>
+ <button type="button" id="clearDepartment" hidden>Limpar departamento</button>
 </fieldset>
 <label>Equipamento *<textarea id="equipment" required maxlength="350" placeholder="Ex.: Projetor Panasonic"></textarea></label>
 <fieldset class="contents"><legend>Conteúdo</legend><label class="column-toggle"><input type="checkbox" id="twoColumns"> Usar duas colunas</label><p class="hint">Escolhe os elementos de cada coluna. A letra ajusta-se ao espaço disponível no PDF.</p><section class="content-column"><h3 id="leftTitle">Elementos</h3><div id="items"></div><button type="button" id="addItem" class="secondary">+ Adicionar elemento</button></section><section id="rightColumn" class="content-column" hidden><h3>Coluna direita</h3><div id="itemsRight"></div><button type="button" id="addRight" class="secondary">+ Adicionar elemento à direita</button></section></fieldset>
@@ -37,4 +34,4 @@ input:not([type=file]),textarea{font:400 16px/1.35 "Open Sans",Arial,sans-serif}
 <label>Última verificação<input id="date" type="date"></label>
 <label>Fotografia do equipamento<input id="photo" type="file" accept="image/png,image/jpeg"></label><small>JPG ou PNG, até 10 MB. A imagem mantém as proporções.</small><br>
 <button id="generate" type="submit">Gerar PDF</button> <button type="reset" class="secondary">Limpar</button><p id="status" role="status" aria-live="polite"></p><a id="download" class="download" hidden>Descarregar PDF</a></form><small>Os dados e a fotografia são processados apenas neste navegador.</small></section>
-<section class="card"><h2>Pré-visualização</h2><p id="previewNote">Modelo original. Clica em «Gerar PDF» para ver o resultado.</p><img id="model" class="preview" src="modelo.png?v=9" alt="Modelo original da etiqueta Mainvision"><iframe id="preview" title="Pré-visualização do PDF preenchido" hidden></iframe><p>Na impressão, seleciona «Tamanho real» / 100% para manter as dimensões do modelo.</p></section></main><script src="vendor/pdf-lib.min.js"></script><script src="vendor/fontkit.min.js"></script><script src="template.js?v=9"></script><script src="assets/open-sans.js?v=1"></script><script src="app.js?v=12"></script></html>
+<section class="card"><h2>Pré-visualização</h2><p id="previewNote">Modelo original. Clica em «Gerar PDF» para ver o resultado.</p><img id="model" class="preview" src="modelo.png?v=9" alt="Modelo original da etiqueta Mainvision"><iframe id="preview" title="Pré-visualização do PDF preenchido" hidden></iframe><p>Na impressão, seleciona «Tamanho real» / 100% para manter as dimensões do modelo.</p></section></main><script src="vendor/pdf-lib.min.js"></script><script src="vendor/fontkit.min.js"></script><script src="template.js?v=9"></script><script src="assets/open-sans.js?v=1"></script><script src="app.js?v=13"></script></html>
